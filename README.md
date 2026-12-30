@@ -1,5 +1,7 @@
 # StrangeLoginPage
 
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](./LICENSE)
+
 一个以「反常识人机交互体验」为主题的纯前端趣味注册页小游戏，单文件零依赖，打开浏览器即可游玩。
 
 ## 在线试玩
@@ -16,6 +18,6 @@
 - 本项目为纯前端本地运行，不收集、不存储也不上传任何用户输入的数据。
 - 试玩时无需填写真实手机号，也请勿输入您的真实常用密码。
 
-## 开源协议
+## 许可协议
 
-本项目基于 **MIT Non-Commercial License (MIT-NC)** 协议发布，仅限非商业用途，详见 [LICENSE](./LICENSE)。
+本项目基于 **MIT + No Capture License (MITNC-1.1)** 协议发布（详见 [LICENSE](./LICENSE) 及 [the-shop/mitnc](https://github.com/the-shop/mitnc)）。非排除方均可自由使用、修改、分发及用于商业用途。
