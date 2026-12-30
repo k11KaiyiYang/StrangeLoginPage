@@ -1,0 +1,3211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注册新用户</title>
+  <style>
+    :root {
+      --bg-page: #F3F5F8;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --border-card: #DCE2EA;
+      --border-input: #CBD5E1;
+      --border-input-focus: #2B5CE6;
+      --text-primary: #16202A;
+      --text-secondary: #52606D;
+      --text-muted: #7B8794;
+      --brand-blue: #2B5CE6;
+      --brand-blue-hover: #214BC4;
+      --brand-blue-soft: #EFF5FF;
+      --brand-blue-border: #BFDBFE;
+      --otp-idle: #C4B8FF;
+      --otp-active: #7B61FF;
+      --otp-bg: #FAF9FF;
+      --success: #16A34A;
+      --success-soft: #F0FDF4;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --font-sans: system-ui, -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 16px 56px;
+      overflow-x: hidden;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+      padding: 32px 34px 34px;
+    }
+
+    .card-header {
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    /* 3 步进度指示 */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 26px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #EEF2F6;
+    }
+
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step-bar {
+      height: 3px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      transition: background-color 0.2s ease;
+    }
+
+    .step-item.active .step-bar,
+    .step-item.done .step-bar {
+      background: var(--brand-blue);
+    }
+
+    .step-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-item.active .step-label {
+      color: var(--brand-blue);
+      font-weight: 600;
+    }
+
+    .step-item.done .step-label {
+      color: var(--text-primary);
+    }
+
+    .step-panel {
+      display: none;
+    }
+
+    .step-panel.active {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+
+    .field-label {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: #FFFFFF;
+      border: 1px solid var(--border-input);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .text-input::placeholder {
+      color: #9AA5B1;
+    }
+
+    .text-input:focus {
+      border-color: var(--border-input-focus);
+      box-shadow: 0 0 0 3px rgba(43, 92, 230, 0.12);
+    }
+
+    .text-input.has-toggle {
+      padding-right: 42px;
+    }
+
+    .text-input.is-invalid {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10);
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .eye-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+    }
+
+    .error-text {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      color: var(--danger);
+      display: none;
+      line-height: 1.45;
+    }
+
+    .error-text.visible {
+      display: block;
+    }
+
+    /* 第 1 页动态展开 */
+    .reveal-block {
+      display: none;
+    }
+
+    .reveal-block.visible {
+      display: block;
+      animation: panelReveal 0.18s ease-out;
+    }
+
+    @keyframes panelReveal {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .strength-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+    }
+
+    .strength-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .strength-title {
+      color: var(--text-secondary);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .strength-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      color: var(--text-secondary);
+    }
+
+    .strength-badge.weak {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+
+    .strength-badge.medium {
+      background: #FEF3C7;
+      color: #B45309;
+    }
+
+    .strength-badge.strong {
+      background: #DCFCE7;
+      color: #15803D;
+    }
+
+    .strength-count {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .strength-bars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .strength-bar-seg {
+      height: 5px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      transition: background-color 0.2s ease;
+    }
+
+    .strength-bar-seg.weak { background: #EF4444; }
+    .strength-bar-seg.medium { background: #F59E0B; }
+    .strength-bar-seg.strong { background: #16A34A; }
+
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: color 0.15s ease;
+    }
+
+    .check-item.met {
+      color: #15803D;
+      font-weight: 500;
+    }
+
+    .check-icon {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid #CBD5E1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: transparent;
+      background: #FFFFFF;
+      transition: all 0.15s ease;
+    }
+
+    .check-item.met .check-icon {
+      border-color: var(--success);
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    /* 第 2 页：区号下拉 + 手机号滑块 + 6 格验证码 */
+    .phone-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      position: relative;
+    }
+
+    .country-select {
+      position: relative;
+      flex: 0 0 116px;
+    }
+
+    .country-trigger {
+      width: 100%;
+      height: 44px;
+      padding: 0 10px 0 12px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-input);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .country-trigger.placeholder {
+      color: #9AA5B1;
+    }
+
+    .country-trigger:focus,
+    .country-select.open .country-trigger {
+      border-color: var(--border-input-focus);
+      box-shadow: 0 0 0 3px rgba(43, 92, 230, 0.12);
+    }
+
+    .country-trigger.is-invalid {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10);
+    }
+
+    .country-trigger-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .country-chevron {
+      flex-shrink: 0;
+      color: var(--text-muted);
+      transition: transform 0.15s ease;
+    }
+
+    .country-select.open .country-chevron {
+      transform: rotate(180deg);
+    }
+
+    .country-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: min(340px, calc(100vw - 44px));
+      max-height: 270px;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+      padding: 6px;
+      z-index: 400;
+      display: none;
+    }
+
+    .country-select.open .country-dropdown {
+      display: block;
+    }
+
+    .country-option {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      line-height: 1.4;
+    }
+
+    .country-option:hover,
+    .country-option:focus {
+      background: var(--bg-subtle);
+      outline: none;
+    }
+
+    .country-option.selected {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 500;
+    }
+
+    .country-option-names {
+      overflow-wrap: anywhere;
+    }
+
+    .country-option-code {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .country-option.selected .country-option-code {
+      color: var(--brand-blue);
+    }
+
+    .phone-input-slot {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .phone-fake-input {
+      cursor: pointer;
+    }
+
+    .phone-active-badge {
+      height: 44px;
+      padding: 0 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-input-focus);
+      border-radius: 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      box-shadow: 0 0 0 3px rgba(43, 92, 230, 0.08);
+    }
+
+    .phone-slider-panel {
+      margin-top: 10px;
+      padding: 16px;
+      background: var(--bg-subtle);
+      border: 1px solid #DCE4F0;
+      border-radius: 12px;
+      display: none;
+    }
+
+    .phone-slider-panel.visible {
+      display: block;
+      animation: panelReveal 0.18s ease-out;
+    }
+
+    .phone-slider-panel.is-invalid {
+      border-color: var(--danger);
+      background: #FFF9F9;
+    }
+
+    .slider-readout-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .slider-number-display {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .btn-send-code {
+      appearance: none;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--brand-blue);
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-send-code:hover:not(:disabled) {
+      background: var(--brand-blue-hover);
+    }
+
+    .btn-send-code:disabled {
+      background: #CBD5E1;
+      border-color: #CBD5E1;
+      color: #64748B;
+      cursor: not-allowed;
+    }
+
+    .btn-send-code.needs-action {
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      border-color: #93C5FD;
+    }
+
+    .btn-send-code.needs-action:hover {
+      background: var(--brand-blue-soft);
+    }
+
+    .phone-range {
+      width: 100%;
+      margin: 4px 0 6px;
+      accent-color: var(--brand-blue);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .range-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .otp-header-link {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--brand-blue);
+      font-family: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 0;
+      display: none;
+    }
+
+    .otp-header-link.visible {
+      display: inline-block;
+    }
+
+    .otp-header-link:hover {
+      text-decoration: underline;
+    }
+
+    .otp-grid {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .otp-box {
+      width: 64px;
+      height: 60px;
+      padding: 0 2px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: #FFFFFF;
+      border: 2px solid var(--otp-idle);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .otp-box:focus {
+      border-color: var(--otp-active);
+      background: var(--otp-bg);
+      box-shadow: 0 0 0 3px rgba(123, 97, 255, 0.14);
+    }
+
+    .otp-box.filled {
+      border-color: var(--otp-active);
+    }
+
+    .otp-grid.is-invalid .otp-box {
+      border-color: var(--danger);
+    }
+
+    .otp-grid.is-invalid .otp-box:focus {
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    }
+
+    /* 第 3 页：个人信息（出生日期单行 + 留白区） */
+    .birthday-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .birthday-cell {
+      position: relative;
+      min-width: 0;
+    }
+
+    .birthday-trigger {
+      cursor: pointer;
+    }
+
+    .year-captcha-panel {
+      position: static;
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      max-width: 100%;
+    }
+
+    .year-captcha-panel.visible {
+      display: inline-flex;
+      animation: panelReveal 0.16s ease-out;
+    }
+
+    .year-captcha-canvas {
+      display: block;
+      width: 128px;
+      height: 44px;
+      border-radius: 6px;
+      border: 1px solid #DCE2EA;
+      background: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .year-captcha-refresh {
+      appearance: none;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border-input);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .year-captcha-refresh:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .month-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: max(100%, 152px);
+      max-height: 260px;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+      padding: 6px;
+      z-index: 360;
+      display: none;
+    }
+
+    .month-dropdown.visible {
+      display: block;
+    }
+
+    .month-option {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: block;
+    }
+
+    .month-option:hover,
+    .month-option:focus {
+      background: var(--bg-subtle);
+      outline: none;
+    }
+
+    .month-option.selected {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      font-weight: 500;
+    }
+
+    .day-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.16);
+      padding: 10px;
+      z-index: 350;
+      display: none;
+    }
+
+    .day-dropdown.visible {
+      display: block;
+    }
+
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .day-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 2px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid #E2E8F0;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .day-cell:hover {
+      border-color: #93C5FD;
+      background: #FFFFFF;
+    }
+
+    .day-cell input[type="checkbox"] {
+      margin: 0;
+      width: 12px;
+      height: 12px;
+      accent-color: var(--brand-blue);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .personal-spacer {
+      min-height: 118px;
+    }
+
+    /* 主按钮 */
+    .next-btn {
+      width: 100%;
+      height: 46px;
+      margin-top: 6px;
+      border: none;
+      border-radius: 10px;
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .next-btn:hover {
+      background: var(--brand-blue-hover);
+    }
+
+    /* 安全验证拼图模态弹窗 */
+    .captcha-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 900;
+      overflow: hidden;
+    }
+
+    .captcha-backdrop.visible {
+      display: flex;
+    }
+
+    .captcha-stage {
+      position: relative;
+      width: 344px;
+      max-width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .captcha-moving-box {
+      position: relative;
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+      padding: 14px;
+      will-change: transform;
+    }
+
+    .captcha-moving-box.spring-back {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .captcha-moving-box.is-error {
+      border-color: var(--danger);
+    }
+
+    .captcha-moving-box.is-solved {
+      border-color: var(--success);
+    }
+
+    .captcha-box-head {
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .captcha-box-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .captcha-head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .captcha-icon-btn {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .captcha-icon-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: #E2E8F0;
+    }
+
+    .captcha-bg-canvas {
+      display: block;
+      width: 100%;
+      border-radius: 8px;
+      background: #E2E8F0;
+    }
+
+    .captcha-track {
+      position: relative;
+      margin-top: 12px;
+      height: 44px;
+      background: #F1F5F9;
+      border: 1px solid #DCE2EA;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: 44px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      overflow: hidden;
+    }
+
+    .captcha-moving-box.is-solved .captcha-track {
+      background: var(--success-soft);
+      border-color: #BBF7D0;
+      color: #15803D;
+      font-weight: 500;
+    }
+
+    .captcha-moving-box.is-error .captcha-track {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .captcha-fixed-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .captcha-piece-canvas {
+      position: absolute;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 8px rgba(15, 23, 42, 0.35));
+    }
+
+    .captcha-piece-canvas.is-solved {
+      filter: drop-shadow(0 0 6px rgba(22, 163, 74, 0.75));
+    }
+
+    .captcha-thumb {
+      position: absolute;
+      width: 52px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--brand-blue);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      pointer-events: auto;
+      touch-action: none;
+      padding: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .captcha-thumb:hover {
+      background: var(--brand-blue);
+      border-color: var(--brand-blue);
+      color: #FFFFFF;
+    }
+
+    .captcha-thumb.dragging {
+      cursor: grabbing;
+      background: var(--brand-blue);
+      border-color: var(--brand-blue);
+      color: #FFFFFF;
+    }
+
+    .captcha-thumb.is-solved {
+      cursor: default;
+      background: var(--success);
+      border-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    /* 短信通知弹窗 */
+    .sms-toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: min(360px, calc(100vw - 24px));
+      background: #FFFFFF;
+      border: 1px solid #D5DCE6;
+      border-left: 4px solid var(--brand-blue);
+      border-radius: 12px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+      padding: 13px 14px;
+      z-index: 800;
+      display: none;
+    }
+
+    .sms-toast.visible {
+      display: block;
+      animation: smsSlideIn 0.22s ease-out;
+    }
+
+    @keyframes smsSlideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sms-toast-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .sms-toast-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .sms-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--brand-blue);
+    }
+
+    .sms-toast-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sms-close-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 4px;
+      font-size: 16px;
+      line-height: 1;
+      border-radius: 4px;
+    }
+
+    .sms-close-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .sms-toast-body {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .sms-code-highlight {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--brand-blue);
+      background: var(--brand-blue-soft);
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin: 0 2px;
+    }
+
+    /* 通用模态框 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 950;
+    }
+
+    .modal-backdrop.visible {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+      padding: 26px 26px 24px;
+    }
+
+    .modal-title {
+      margin: 0 0 10px;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .modal-body.danger-text {
+      color: var(--danger);
+      font-weight: 500;
+      font-size: 15px;
+    }
+
+    .btn-modal-primary {
+      width: 100%;
+      height: 42px;
+      border: none;
+      border-radius: 10px;
+      background: var(--brand-blue);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-modal-primary:hover {
+      background: var(--brand-blue-hover);
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        padding: 24px 18px 26px;
+      }
+
+      .checklist {
+        grid-template-columns: 1fr;
+      }
+
+      .otp-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .otp-box {
+        width: 100%;
+        height: 50px;
+        border-radius: 10px;
+      }
+
+      .sms-toast {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+      }
+
+      .slider-number-display {
+        font-size: 20px;
+      }
+
+      .day-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="smsToast" class="sms-toast" role="status" aria-live="polite">
+    <div class="sms-toast-head">
+      <span class="sms-toast-title">
+        <span class="sms-dot" aria-hidden="true"></span>
+        <span>短信通知</span>
+      </span>
+      <span class="sms-toast-meta">
+        <span>刚刚</span>
+        <button type="button" id="smsCloseBtn" class="sms-close-btn" aria-label="关闭通知">&times;</button>
+      </span>
+    </div>
+    <p id="smsToastBody" class="sms-toast-body"></p>
+  </div>
+
+  <main class="page-shell">
+    <section class="card" aria-labelledby="formTitle">
+      <div class="card-header">
+        <h1 id="formTitle" class="card-title">注册新用户</h1>
+      </div>
+
+      <nav class="stepper" aria-label="注册步骤">
+        <div class="step-item active" id="stepNav1">
+          <div class="step-bar"></div>
+          <span class="step-label">1. 账号设置</span>
+        </div>
+        <div class="step-item" id="stepNav2">
+          <div class="step-bar"></div>
+          <span class="step-label">2. 手机验证</span>
+        </div>
+        <div class="step-item" id="stepNav3">
+          <div class="step-bar"></div>
+          <span class="step-label">3. 个人信息</span>
+        </div>
+      </nav>
+
+      <!-- 第 1 页：账号设置 -->
+      <form id="step1Form" class="step-panel active" novalidate autocomplete="off">
+        <div class="form-group">
+          <div class="field-label-row">
+            <label for="usernameInput" class="field-label">用户名</label>
+          </div>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="usernameInput"
+              class="text-input has-toggle"
+              placeholder="请输入用户名"
+              autocomplete="new-password"
+            >
+            <button type="button" id="toggleUsernameEye" class="eye-btn" aria-label="显示或隐藏用户名" aria-pressed="false"></button>
+          </div>
+
+          <div id="usernameSecurityReveal" class="reveal-block">
+            <div class="strength-box" aria-live="polite">
+              <div class="strength-header">
+                <span class="strength-title">
+                  <span>安全需求</span>
+                  <span id="strengthBadge" class="strength-badge">未填写</span>
+                </span>
+                <span id="strengthCount" class="strength-count">已满足 0/4 类，需至少 3 类</span>
+              </div>
+              <div class="strength-bars" aria-hidden="true">
+                <span class="strength-bar-seg" id="seg1"></span>
+                <span class="strength-bar-seg" id="seg2"></span>
+                <span class="strength-bar-seg" id="seg3"></span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" id="chkUpper">
+                  <span class="check-icon" aria-hidden="true">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </span>
+                  <span>大写字母（A-Z）</span>
+                </li>
+                <li class="check-item" id="chkLower">
+                  <span class="check-icon" aria-hidden="true">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </span>
+                  <span>小写字母（a-z）</span>
+                </li>
+                <li class="check-item" id="chkDigit">
+                  <span class="check-icon" aria-hidden="true">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </span>
+                  <span>数字（0-9）</span>
+                </li>
+                <li class="check-item" id="chkSpecial">
+                  <span class="check-icon" aria-hidden="true">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </span>
+                  <span>特殊字符（非空白符号）</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <p id="usernameError" class="error-text" role="alert"></p>
+        </div>
+
+        <div id="confirmUsernameReveal" class="form-group reveal-block">
+          <div class="field-label-row">
+            <label for="confirmUsernameInput" class="field-label">确认用户名</label>
+          </div>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="confirmUsernameInput"
+              class="text-input has-toggle"
+              placeholder="请再次输入用户名"
+              autocomplete="new-password"
+            >
+            <button type="button" id="toggleConfirmEye" class="eye-btn" aria-label="显示或隐藏确认用户名" aria-pressed="false"></button>
+          </div>
+          <p id="confirmUsernameError" class="error-text" role="alert"></p>
+        </div>
+
+        <div class="form-group">
+          <div class="field-label-row">
+            <label for="passwordInput" class="field-label">密码</label>
+          </div>
+          <div class="input-wrap">
+            <input
+              type="text"
+              id="passwordInput"
+              class="text-input"
+              placeholder="请输入密码"
+              autocomplete="off"
+            >
+          </div>
+          <p id="passwordError" class="error-text" role="alert"></p>
+        </div>
+
+        <button type="submit" id="step1NextBtn" class="next-btn">下一步</button>
+      </form>
+
+      <!-- 第 2 页：手机验证 -->
+      <form id="step2Form" class="step-panel" novalidate autocomplete="off">
+        <div class="form-group">
+          <div class="field-label-row">
+            <label for="phoneFakeInput" class="field-label">手机号码</label>
+          </div>
+
+          <div class="phone-row">
+            <div class="country-select" id="countrySelect">
+              <button
+                type="button"
+                id="countryTrigger"
+                class="country-trigger placeholder"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-label="选择国家或地区区号"
+              >
+                <span id="countryTriggerText" class="country-trigger-text">选择区号</span>
+                <svg class="country-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div id="countryDropdown" class="country-dropdown" role="listbox" aria-label="国家与地区区号列表"></div>
+            </div>
+
+            <div class="phone-input-slot">
+              <input
+                type="text"
+                id="phoneFakeInput"
+                class="text-input phone-fake-input"
+                placeholder="请输入手机号"
+                readonly
+              >
+              <div id="phoneActiveBadge" class="phone-active-badge" aria-hidden="true">
+                <span id="phoneBadgeDigits">100 0000 0000</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="phoneSliderPanel" class="phone-slider-panel">
+            <div class="slider-readout-row">
+              <div id="sliderNumberDisplay" class="slider-number-display">100 0000 0000</div>
+              <button type="button" id="sendCodeBtn" class="btn-send-code needs-action">获取验证码</button>
+            </div>
+            <input
+              type="range"
+              id="phoneRange"
+              class="phone-range"
+              min="10000000000"
+              max="19999999999"
+              step="1"
+              value="10000000000"
+              aria-label="手机号"
+            >
+            <div class="range-bounds" aria-hidden="true">
+              <span>10000000000</span>
+              <span>19999999999</span>
+            </div>
+          </div>
+
+          <p id="phoneError" class="error-text" role="alert"></p>
+        </div>
+
+        <div class="form-group">
+          <div class="field-label-row">
+            <label for="otp0" class="field-label">短信验证码</label>
+            <button type="button" id="reopenSmsBtn" class="otp-header-link">查看短信</button>
+          </div>
+          <div class="otp-grid" id="otpGrid">
+            <input type="text" inputmode="numeric" maxlength="6" id="otp0" class="otp-box" aria-label="验证码第 1 格">
+            <input type="text" inputmode="numeric" maxlength="6" id="otp1" class="otp-box" aria-label="验证码第 2 格">
+            <input type="text" inputmode="numeric" maxlength="6" id="otp2" class="otp-box" aria-label="验证码第 3 格">
+            <input type="text" inputmode="numeric" maxlength="6" id="otp3" class="otp-box" aria-label="验证码第 4 格">
+            <input type="text" inputmode="numeric" maxlength="6" id="otp4" class="otp-box" aria-label="验证码第 5 格">
+            <input type="text" inputmode="numeric" maxlength="6" id="otp5" class="otp-box" aria-label="验证码第 6 格">
+          </div>
+          <p id="otpError" class="error-text" role="alert"></p>
+        </div>
+
+        <button type="submit" id="step2NextBtn" class="next-btn">下一步</button>
+      </form>
+
+      <!-- 第 3 页：个人信息 -->
+      <form id="step3Form" class="step-panel" novalidate autocomplete="off">
+        <div class="form-group">
+          <div class="field-label-row">
+            <label for="birthYearInput" class="field-label">出生日期</label>
+          </div>
+
+          <div class="birthday-row" id="birthdayRow">
+            <div class="birthday-cell" id="birthYearWrap">
+              <input
+                type="text"
+                inputmode="numeric"
+                maxlength="4"
+                id="birthYearInput"
+                class="text-input"
+                placeholder="年"
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="birthday-cell" id="birthMonthWrap">
+              <input
+                type="text"
+                id="birthMonthTrigger"
+                class="text-input birthday-trigger"
+                placeholder="月"
+                readonly
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+              <div id="monthDropdown" class="month-dropdown" role="listbox" aria-label="月份列表"></div>
+            </div>
+
+            <div class="birthday-cell" id="birthDayWrap">
+              <input
+                type="text"
+                id="birthDayTrigger"
+                class="text-input birthday-trigger"
+                placeholder="日"
+                readonly
+                aria-expanded="false"
+              >
+            </div>
+
+            <div id="dayDropdown" class="day-dropdown" role="group" aria-label="日期选择">
+              <div id="dayGrid" class="day-grid"></div>
+            </div>
+          </div>
+
+          <p id="birthYearError" class="error-text" role="alert"></p>
+          <p id="birthMonthError" class="error-text" role="alert"></p>
+          <p id="birthDayError" class="error-text" role="alert"></p>
+
+          <div id="yearCaptchaPanel" class="year-captcha-panel">
+            <canvas id="yearCaptchaCanvas" class="year-captcha-canvas" width="128" height="44"></canvas>
+            <button type="button" id="yearCaptchaRefresh" class="year-captcha-refresh" aria-label="换一张年份验证码">换一张</button>
+          </div>
+        </div>
+
+        <div class="personal-spacer" aria-hidden="true"></div>
+
+        <button type="submit" id="step3NextBtn" class="next-btn">下一步</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- 安全验证拼图弹窗 -->
+  <div id="captchaModal" class="captcha-backdrop" role="dialog" aria-modal="true" aria-labelledby="captchaModalTitle">
+    <div class="captcha-stage" id="captchaStage">
+      <div class="captcha-moving-box" id="captchaMovingBox">
+        <div class="captcha-box-head">
+          <span id="captchaModalTitle" class="captcha-box-title">安全验证</span>
+          <div class="captcha-head-actions">
+            <button type="button" id="captchaRefreshBtn" class="captcha-icon-btn" aria-label="刷新拼图">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 2v6h-6"></path>
+                <path d="M3 12a9 9 0 0 1 15.36-6.36L21 8"></path>
+                <path d="M3 22v-6h6"></path>
+                <path d="M21 12a9 9 0 0 1-15.36 6.36L3 16"></path>
+              </svg>
+            </button>
+            <button type="button" id="captchaCloseBtn" class="captcha-icon-btn" aria-label="关闭安全验证">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <canvas id="captchaBgCanvas" class="captcha-bg-canvas"></canvas>
+        <div class="captcha-track" id="captchaTrack">
+          <span id="captchaTrackText">向右拖动滑块填充拼图</span>
+        </div>
+      </div>
+
+      <div class="captcha-fixed-layer" id="captchaFixedLayer">
+        <canvas id="captchaPieceCanvas" class="captcha-piece-canvas"></canvas>
+        <button type="button" id="captchaThumb" class="captcha-thumb" aria-label="拖动滑块">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 开屏安全提示弹窗 -->
+  <div id="introModal" class="modal-backdrop visible" role="dialog" aria-modal="true" aria-labelledby="introModalTitle">
+    <div class="modal-card">
+      <h2 id="introModalTitle" class="modal-title">使用说明</h2>
+      <p class="modal-body">
+        本页面为纯前端「反常识人机交互」趣味游戏，所有内容仅在本地运行，不上传任何数据。无需填写真实手机号接收验证码，也请勿输入您真实常用的密码。
+      </p>
+      <button type="button" id="introConfirmBtn" class="btn-modal-primary">我知道了</button>
+    </div>
+  </div>
+
+  <!-- 错误日期独立弹窗 -->
+  <div id="dateErrorModal" class="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="dateErrorModalTitle">
+    <div class="modal-card">
+      <h2 id="dateErrorModalTitle" class="modal-title">提示</h2>
+      <p class="modal-body danger-text">该日期不存在！</p>
+      <button type="button" id="dateErrorConfirmBtn" class="btn-modal-primary">确定</button>
+    </div>
+  </div>
+
+  <!-- 通关模态框 -->
+  <div id="victoryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="victoryModalTitle">
+    <div class="modal-card">
+      <h2 id="victoryModalTitle" class="modal-title">通关</h2>
+      <p class="modal-body">您已完成全部注册流程。</p>
+      <button type="button" id="victoryConfirmBtn" class="btn-modal-primary">确定</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // 76 个真实国家与地区（严格按英文长度升序、同长度按字母 A-Z 排序）
+      const RAW_COUNTRIES = [
+        { en: 'China', code: '86' },
+        { en: 'United States', code: '1' },
+        { en: 'United Kingdom', code: '44' },
+        { en: 'Japan', code: '81' },
+        { en: 'South Korea', code: '82' },
+        { en: 'Singapore', code: '65' },
+        { en: 'Chad', code: '235' },
+        { en: 'Cuba', code: '53' },
+        { en: 'Fiji', code: '679' },
+        { en: 'Iran', code: '98' },
+        { en: 'Iraq', code: '964' },
+        { en: 'Laos', code: '856' },
+        { en: 'Mali', code: '223' },
+        { en: 'Oman', code: '968' },
+        { en: 'Peru', code: '51' },
+        { en: 'Togo', code: '228' },
+        { en: 'Chile', code: '56' },
+        { en: 'Egypt', code: '20' },
+        { en: 'Ghana', code: '233' },
+        { en: 'India', code: '91' },
+        { en: 'Italy', code: '39' },
+        { en: 'Kenya', code: '254' },
+        { en: 'Nepal', code: '977' },
+        { en: 'Spain', code: '34' },
+        { en: 'Brazil', code: '55' },
+        { en: 'Canada', code: '1' },
+        { en: 'France', code: '33' },
+        { en: 'Greece', code: '30' },
+        { en: 'Mexico', code: '52' },
+        { en: 'Norway', code: '47' },
+        { en: 'Poland', code: '48' },
+        { en: 'Russia', code: '7' },
+        { en: 'Sweden', code: '46' },
+        { en: 'Turkey', code: '90' },
+        { en: 'Austria', code: '43' },
+        { en: 'Belgium', code: '32' },
+        { en: 'Finland', code: '358' },
+        { en: 'Germany', code: '49' },
+        { en: 'Iceland', code: '354' },
+        { en: 'Ireland', code: '353' },
+        { en: 'Morocco', code: '212' },
+        { en: 'Nigeria', code: '234' },
+        { en: 'Ukraine', code: '380' },
+        { en: 'Vietnam', code: '84' },
+        { en: 'Colombia', code: '57' },
+        { en: 'Ethiopia', code: '251' },
+        { en: 'Malaysia', code: '60' },
+        { en: 'Mongolia', code: '976' },
+        { en: 'Pakistan', code: '92' },
+        { en: 'Portugal', code: '351' },
+        { en: 'Thailand', code: '66' },
+        { en: 'Argentina', code: '54' },
+        { en: 'Australia', code: '61' },
+        { en: 'Indonesia', code: '62' },
+        { en: 'Bangladesh', code: '880' },
+        { en: 'Costa Rica', code: '506' },
+        { en: 'Kazakhstan', code: '7' },
+        { en: 'Luxembourg', code: '352' },
+        { en: 'Netherlands', code: '31' },
+        { en: 'New Zealand', code: '64' },
+        { en: 'Philippines', code: '63' },
+        { en: 'Switzerland', code: '41' },
+        { en: 'Saudi Arabia', code: '966' },
+        { en: 'South Africa', code: '27' },
+        { en: 'Czech Republic', code: '420' },
+        { en: 'Papua New Guinea', code: '675' },
+        { en: 'Dominican Republic', code: '1' },
+        { en: 'Antigua and Barbuda', code: '1' },
+        { en: 'Trinidad and Tobago', code: '1' },
+        { en: 'United Arab Emirates', code: '971' },
+        { en: 'Sao Tome and Principe', code: '239' },
+        { en: 'Bosnia and Herzegovina', code: '387' },
+        { en: 'Central African Republic', code: '236' },
+        { en: 'Federated States of Micronesia', code: '691' },
+        { en: 'Saint Vincent and the Grenadines', code: '1' },
+        { en: 'Democratic Republic of the Congo', code: '243' }
+      ];
+
+      const COUNTRIES = RAW_COUNTRIES.slice().sort(function (a, b) {
+        const lenDiff = a.en.length - b.en.length;
+        if (lenDiff !== 0) return lenDiff;
+        return a.en.localeCompare(b.en, 'en');
+      });
+
+      const MONTHS_ALPHABETICAL = [
+        { name: 'April', num: 4 },
+        { name: 'August', num: 8 },
+        { name: 'December', num: 12 },
+        { name: 'February', num: 2 },
+        { name: 'January', num: 1 },
+        { name: 'July', num: 7 },
+        { name: 'June', num: 6 },
+        { name: 'March', num: 3 },
+        { name: 'May', num: 5 },
+        { name: 'November', num: 11 },
+        { name: 'October', num: 10 },
+        { name: 'September', num: 9 }
+      ];
+
+      const PHONE_MIN = 10000000000;
+      const PHONE_MAX = 19999999999;
+
+      const SVG_EYE_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+      const SVG_EYE_ON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+      const SVG_ARROW_RIGHT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>';
+      const SVG_CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+      const els = {
+        introModal: document.getElementById('introModal'),
+        introConfirmBtn: document.getElementById('introConfirmBtn'),
+        dateErrorModal: document.getElementById('dateErrorModal'),
+        dateErrorConfirmBtn: document.getElementById('dateErrorConfirmBtn'),
+        victoryModal: document.getElementById('victoryModal'),
+        victoryConfirmBtn: document.getElementById('victoryConfirmBtn'),
+
+        stepNavs: [
+          document.getElementById('stepNav1'),
+          document.getElementById('stepNav2'),
+          document.getElementById('stepNav3')
+        ],
+        step1Form: document.getElementById('step1Form'),
+        step2Form: document.getElementById('step2Form'),
+        step3Form: document.getElementById('step3Form'),
+
+        // 第 1 页
+        usernameInput: document.getElementById('usernameInput'),
+        toggleUsernameEye: document.getElementById('toggleUsernameEye'),
+        usernameSecurityReveal: document.getElementById('usernameSecurityReveal'),
+        strengthBadge: document.getElementById('strengthBadge'),
+        strengthCount: document.getElementById('strengthCount'),
+        seg1: document.getElementById('seg1'),
+        seg2: document.getElementById('seg2'),
+        seg3: document.getElementById('seg3'),
+        chkUpper: document.getElementById('chkUpper'),
+        chkLower: document.getElementById('chkLower'),
+        chkDigit: document.getElementById('chkDigit'),
+        chkSpecial: document.getElementById('chkSpecial'),
+        usernameError: document.getElementById('usernameError'),
+        confirmUsernameReveal: document.getElementById('confirmUsernameReveal'),
+        confirmUsernameInput: document.getElementById('confirmUsernameInput'),
+        toggleConfirmEye: document.getElementById('toggleConfirmEye'),
+        confirmUsernameError: document.getElementById('confirmUsernameError'),
+        passwordInput: document.getElementById('passwordInput'),
+        passwordError: document.getElementById('passwordError'),
+        step1NextBtn: document.getElementById('step1NextBtn'),
+
+        // 第 2 页
+        countrySelect: document.getElementById('countrySelect'),
+        countryTrigger: document.getElementById('countryTrigger'),
+        countryTriggerText: document.getElementById('countryTriggerText'),
+        countryDropdown: document.getElementById('countryDropdown'),
+        phoneFakeInput: document.getElementById('phoneFakeInput'),
+        phoneActiveBadge: document.getElementById('phoneActiveBadge'),
+        phoneBadgeDigits: document.getElementById('phoneBadgeDigits'),
+        phoneSliderPanel: document.getElementById('phoneSliderPanel'),
+        sliderNumberDisplay: document.getElementById('sliderNumberDisplay'),
+        phoneRange: document.getElementById('phoneRange'),
+        sendCodeBtn: document.getElementById('sendCodeBtn'),
+        phoneError: document.getElementById('phoneError'),
+        otpGrid: document.getElementById('otpGrid'),
+        otpBoxes: [
+          document.getElementById('otp0'),
+          document.getElementById('otp1'),
+          document.getElementById('otp2'),
+          document.getElementById('otp3'),
+          document.getElementById('otp4'),
+          document.getElementById('otp5')
+        ],
+        reopenSmsBtn: document.getElementById('reopenSmsBtn'),
+        otpError: document.getElementById('otpError'),
+        step2NextBtn: document.getElementById('step2NextBtn'),
+        smsToast: document.getElementById('smsToast'),
+        smsToastBody: document.getElementById('smsToastBody'),
+        smsCloseBtn: document.getElementById('smsCloseBtn'),
+
+        // 安全验证弹窗
+        captchaModal: document.getElementById('captchaModal'),
+        captchaStage: document.getElementById('captchaStage'),
+        captchaMovingBox: document.getElementById('captchaMovingBox'),
+        captchaRefreshBtn: document.getElementById('captchaRefreshBtn'),
+        captchaCloseBtn: document.getElementById('captchaCloseBtn'),
+        captchaBgCanvas: document.getElementById('captchaBgCanvas'),
+        captchaTrack: document.getElementById('captchaTrack'),
+        captchaTrackText: document.getElementById('captchaTrackText'),
+        captchaFixedLayer: document.getElementById('captchaFixedLayer'),
+        captchaPieceCanvas: document.getElementById('captchaPieceCanvas'),
+        captchaThumb: document.getElementById('captchaThumb'),
+
+        // 第 3 页（个人信息）
+        birthdayRow: document.getElementById('birthdayRow'),
+        birthYearWrap: document.getElementById('birthYearWrap'),
+        birthYearInput: document.getElementById('birthYearInput'),
+        yearCaptchaPanel: document.getElementById('yearCaptchaPanel'),
+        yearCaptchaCanvas: document.getElementById('yearCaptchaCanvas'),
+        yearCaptchaRefresh: document.getElementById('yearCaptchaRefresh'),
+        birthMonthWrap: document.getElementById('birthMonthWrap'),
+        birthMonthTrigger: document.getElementById('birthMonthTrigger'),
+        monthDropdown: document.getElementById('monthDropdown'),
+        birthDayWrap: document.getElementById('birthDayWrap'),
+        birthDayTrigger: document.getElementById('birthDayTrigger'),
+        dayDropdown: document.getElementById('dayDropdown'),
+        dayGrid: document.getElementById('dayGrid'),
+        birthYearError: document.getElementById('birthYearError'),
+        birthMonthError: document.getElementById('birthMonthError'),
+        birthDayError: document.getElementById('birthDayError'),
+        step3NextBtn: document.getElementById('step3NextBtn')
+      };
+
+      const state = {
+        currentStep: 1,
+
+        // 第 1 页
+        step1Revealed: false,
+        usedPasswords: new Set(),
+
+        // 第 2 页
+        selectedCountry: null,
+        sliderExpanded: false,
+        hasAdjustedPhone: false,
+        phoneNum: PHONE_MIN,
+        codeSentPhone: null,
+        generatedCode: null,
+        cooldownSeconds: 0,
+        cooldownTimer: null,
+
+        // 安全验证弹窗
+        captchaOpen: false,
+        captchaPassed: false,
+        captchaDragging: false,
+        captchaPointerId: null,
+        captchaStartX: 0,
+        captchaTx: 0,
+        captchaResetTimer: null,
+        captchaAutoCloseTimer: null,
+        captchaGeom: {
+          w: 316,
+          h: 167,
+          pieceSize: 44,
+          pad: 16,
+          pieceInitX: 24,
+          targetX: 160,
+          targetY: 56,
+          bgOffsetLeft: 15,
+          bgOffsetTop: 53
+        },
+
+        // 第 3 页（个人信息）
+        yearCaptchaVisible: false,
+        currentYearCaptcha: null,
+        yearVerified: false,
+        yearInputChecked: false,
+        selectedMonth: null,
+        dayCheckboxes: []
+      };
+
+      function setFieldError(inputEl, errorEl, message) {
+        if (message) {
+          if (inputEl) inputEl.classList.add('is-invalid');
+          errorEl.textContent = message;
+          errorEl.classList.add('visible');
+        } else {
+          if (inputEl) inputEl.classList.remove('is-invalid');
+          errorEl.textContent = '';
+          errorEl.classList.remove('visible');
+        }
+      }
+
+      function goToStep(stepNum) {
+        state.currentStep = stepNum;
+        const panels = [els.step1Form, els.step2Form, els.step3Form];
+        panels.forEach(function (panel, idx) {
+          panel.classList.toggle('active', idx + 1 === stepNum);
+        });
+        els.stepNavs.forEach(function (nav, idx) {
+          const n = idx + 1;
+          nav.classList.toggle('active', n === stepNum);
+          nav.classList.toggle('done', n < stepNum);
+        });
+
+        if (stepNum !== 2) {
+          els.smsToast.classList.remove('visible');
+          closeCountryDropdown();
+          closeCaptchaModal();
+        }
+        if (stepNum !== 3) {
+          closeAllPersonalPopovers();
+        }
+      }
+
+      els.introConfirmBtn.addEventListener('click', function () {
+        els.introModal.classList.remove('visible');
+      });
+
+      // ==================== 第 1 页：账号设置 ====================
+      function setupEyeToggle(inputEl, btnEl) {
+        btnEl.innerHTML = SVG_EYE_OFF;
+        btnEl.addEventListener('click', function () {
+          const isHidden = inputEl.type === 'password';
+          inputEl.type = isHidden ? 'text' : 'password';
+          btnEl.innerHTML = isHidden ? SVG_EYE_ON : SVG_EYE_OFF;
+          btnEl.setAttribute('aria-pressed', String(isHidden));
+        });
+      }
+
+      function evaluateUsername(val) {
+        const hasUpper = /[A-Z]/.test(val);
+        const hasLower = /[a-z]/.test(val);
+        const hasDigit = /[0-9]/.test(val);
+        const hasSpecial = /[^A-Za-z0-9\s]/.test(val);
+        const metCount = (hasUpper ? 1 : 0) + (hasLower ? 1 : 0) + (hasDigit ? 1 : 0) + (hasSpecial ? 1 : 0);
+        return { hasUpper, hasLower, hasDigit, hasSpecial, metCount };
+      }
+
+      function renderUsernameStrength() {
+        const val = els.usernameInput.value;
+        const res = evaluateUsername(val);
+
+        els.chkUpper.classList.toggle('met', res.hasUpper);
+        els.chkLower.classList.toggle('met', res.hasLower);
+        els.chkDigit.classList.toggle('met', res.hasDigit);
+        els.chkSpecial.classList.toggle('met', res.hasSpecial);
+
+        els.strengthCount.textContent = '已满足 ' + res.metCount + '/4 类，需至少 3 类';
+
+        els.seg1.className = 'strength-bar-seg';
+        els.seg2.className = 'strength-bar-seg';
+        els.seg3.className = 'strength-bar-seg';
+        els.strengthBadge.className = 'strength-badge';
+
+        if (!val) {
+          els.strengthBadge.textContent = '未填写';
+        } else if (res.metCount <= 2) {
+          els.strengthBadge.textContent = '弱';
+          els.strengthBadge.classList.add('weak');
+          els.seg1.classList.add('weak');
+        } else if (res.metCount === 3) {
+          els.strengthBadge.textContent = '中';
+          els.strengthBadge.classList.add('medium');
+          els.seg1.classList.add('medium');
+          els.seg2.classList.add('medium');
+        } else {
+          els.strengthBadge.textContent = '强';
+          els.strengthBadge.classList.add('strong');
+          els.seg1.classList.add('strong');
+          els.seg2.classList.add('strong');
+          els.seg3.classList.add('strong');
+        }
+      }
+
+      els.usernameInput.addEventListener('input', function () {
+        if (state.step1Revealed) {
+          renderUsernameStrength();
+        }
+        setFieldError(els.usernameInput, els.usernameError, '');
+      });
+
+      els.confirmUsernameInput.addEventListener('input', function () {
+        setFieldError(els.confirmUsernameInput, els.confirmUsernameError, '');
+      });
+
+      els.confirmUsernameInput.addEventListener('paste', function (e) {
+        e.preventDefault();
+        setFieldError(els.confirmUsernameInput, els.confirmUsernameError, '请手动输入确认用户名，禁止粘贴');
+      });
+
+      els.passwordInput.addEventListener('input', function () {
+        setFieldError(els.passwordInput, els.passwordError, '');
+      });
+
+      els.step1Form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const username = els.usernameInput.value;
+        const pwd = els.passwordInput.value;
+
+        if (!state.step1Revealed) {
+          if (!username || !pwd) {
+            let firstMissing = null;
+            if (!username) {
+              setFieldError(els.usernameInput, els.usernameError, '请输入用户名');
+              firstMissing = firstMissing || els.usernameInput;
+            } else {
+              setFieldError(els.usernameInput, els.usernameError, '');
+            }
+            if (!pwd) {
+              setFieldError(els.passwordInput, els.passwordError, '请输入密码');
+              firstMissing = firstMissing || els.passwordInput;
+            } else {
+              setFieldError(els.passwordInput, els.passwordError, '');
+            }
+            if (firstMissing) {
+              firstMissing.focus({ preventScroll: true });
+            }
+            return;
+          }
+
+          state.step1Revealed = true;
+          els.usernameSecurityReveal.classList.add('visible');
+          els.confirmUsernameReveal.classList.add('visible');
+          renderUsernameStrength();
+        }
+
+        let hasError = false;
+        let firstInvalid = null;
+
+        const strength = evaluateUsername(username);
+        if (!username) {
+          hasError = true;
+          setFieldError(els.usernameInput, els.usernameError, '请输入用户名');
+          firstInvalid = firstInvalid || els.usernameInput;
+        } else if (strength.metCount < 3) {
+          hasError = true;
+          setFieldError(
+            els.usernameInput,
+            els.usernameError,
+            '用户名未满足安全需求（需包含四类字符中的至少 3 类）'
+          );
+          firstInvalid = firstInvalid || els.usernameInput;
+        } else {
+          setFieldError(els.usernameInput, els.usernameError, '');
+        }
+
+        const confirmVal = els.confirmUsernameInput.value;
+        if (!confirmVal) {
+          hasError = true;
+          setFieldError(els.confirmUsernameInput, els.confirmUsernameError, '请再次输入用户名');
+          firstInvalid = firstInvalid || els.confirmUsernameInput;
+        } else if (confirmVal !== username) {
+          hasError = true;
+          setFieldError(els.confirmUsernameInput, els.confirmUsernameError, '两次输入的用户名不一致');
+          firstInvalid = firstInvalid || els.confirmUsernameInput;
+        } else {
+          setFieldError(els.confirmUsernameInput, els.confirmUsernameError, '');
+        }
+
+        if (!pwd) {
+          hasError = true;
+          setFieldError(els.passwordInput, els.passwordError, '请输入密码');
+          firstInvalid = firstInvalid || els.passwordInput;
+        } else if (state.usedPasswords.has(pwd)) {
+          hasError = true;
+          setFieldError(els.passwordInput, els.passwordError, '这个密码已被使用');
+          firstInvalid = firstInvalid || els.passwordInput;
+        } else if (state.usedPasswords.size < 2) {
+          state.usedPasswords.add(pwd);
+          hasError = true;
+          setFieldError(els.passwordInput, els.passwordError, '这个密码已被使用');
+          firstInvalid = firstInvalid || els.passwordInput;
+        } else {
+          setFieldError(els.passwordInput, els.passwordError, '');
+        }
+
+        if (hasError) {
+          if (firstInvalid) {
+            firstInvalid.focus({ preventScroll: true });
+          }
+          return;
+        }
+
+        goToStep(2);
+      });
+
+      // ==================== 第 2 页：手机验证 ====================
+      function formatPhone344(num) {
+        const s = String(num).padStart(11, '0');
+        return s.slice(0, 3) + ' ' + s.slice(3, 7) + ' ' + s.slice(7, 11);
+      }
+
+      function renderCountryOptions() {
+        const frag = document.createDocumentFragment();
+        COUNTRIES.forEach(function (item, idx) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'country-option';
+          btn.setAttribute('role', 'option');
+          btn.setAttribute('data-index', String(idx));
+
+          const namesSpan = document.createElement('span');
+          namesSpan.className = 'country-option-names';
+          namesSpan.textContent = item.en;
+
+          const codeSpan = document.createElement('span');
+          codeSpan.className = 'country-option-code';
+          codeSpan.textContent = '+' + item.code;
+
+          btn.appendChild(namesSpan);
+          btn.appendChild(codeSpan);
+          btn.addEventListener('click', function () {
+            selectCountry(item, btn);
+          });
+          frag.appendChild(btn);
+        });
+        els.countryDropdown.innerHTML = '';
+        els.countryDropdown.appendChild(frag);
+      }
+
+      function selectCountry(item, optionEl) {
+        state.selectedCountry = item;
+        els.countryTriggerText.textContent = '+' + item.code;
+        els.countryTrigger.classList.remove('placeholder', 'is-invalid');
+
+        els.countryDropdown.querySelectorAll('.country-option').forEach(function (el) {
+          el.classList.remove('selected');
+          el.setAttribute('aria-selected', 'false');
+        });
+        if (optionEl) {
+          optionEl.classList.add('selected');
+          optionEl.setAttribute('aria-selected', 'true');
+        }
+        closeCountryDropdown();
+        setFieldError(null, els.phoneError, '');
+        updateSendCodeBtnState();
+      }
+
+      function openCountryDropdown() {
+        els.countrySelect.classList.add('open');
+        els.countryTrigger.setAttribute('aria-expanded', 'true');
+      }
+
+      function closeCountryDropdown() {
+        els.countrySelect.classList.remove('open');
+        els.countryTrigger.setAttribute('aria-expanded', 'false');
+      }
+
+      els.countryTrigger.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (els.countrySelect.classList.contains('open')) {
+          closeCountryDropdown();
+        } else {
+          openCountryDropdown();
+        }
+      });
+
+      function expandPhoneSlider() {
+        if (state.sliderExpanded) return;
+        state.sliderExpanded = true;
+        els.phoneFakeInput.style.display = 'none';
+        els.phoneActiveBadge.style.display = 'flex';
+        els.phoneSliderPanel.classList.add('visible');
+        updateSendCodeBtnState();
+        els.phoneRange.focus({ preventScroll: true });
+      }
+
+      els.phoneFakeInput.addEventListener('focus', expandPhoneSlider);
+      els.phoneFakeInput.addEventListener('click', expandPhoneSlider);
+
+      function updatePhoneReadout(num) {
+        const formatted = formatPhone344(num);
+        els.sliderNumberDisplay.textContent = formatted;
+        els.phoneBadgeDigits.textContent = formatted;
+      }
+
+      function updateSendCodeBtnState() {
+        if (state.cooldownSeconds > 0) {
+          els.sendCodeBtn.disabled = true;
+          els.sendCodeBtn.classList.remove('needs-action');
+          els.sendCodeBtn.textContent = state.cooldownSeconds + 's 后重新获取';
+          return;
+        }
+        els.sendCodeBtn.disabled = false;
+        els.sendCodeBtn.textContent = state.generatedCode ? '重新获取验证码' : '获取验证码';
+        if (state.selectedCountry && state.hasAdjustedPhone) {
+          els.sendCodeBtn.classList.remove('needs-action');
+        } else {
+          els.sendCodeBtn.classList.add('needs-action');
+        }
+      }
+
+      function nudgePhoneByArrow(delta) {
+        const next = Math.max(PHONE_MIN, Math.min(PHONE_MAX, state.phoneNum + delta));
+        state.phoneNum = next;
+        state.hasAdjustedPhone = true;
+        els.phoneRange.value = String(state.phoneNum);
+        updatePhoneReadout(state.phoneNum);
+        els.phoneSliderPanel.classList.remove('is-invalid');
+        setFieldError(null, els.phoneError, '');
+        updateSendCodeBtnState();
+      }
+
+      els.phoneRange.addEventListener('pointerdown', function () {
+        els.phoneRange.focus({ preventScroll: true });
+      });
+
+      els.phoneRange.addEventListener('input', function () {
+        state.phoneNum = Math.max(PHONE_MIN, Math.min(PHONE_MAX, Math.round(Number(els.phoneRange.value))));
+        state.hasAdjustedPhone = true;
+        updatePhoneReadout(state.phoneNum);
+        els.phoneSliderPanel.classList.remove('is-invalid');
+        setFieldError(null, els.phoneError, '');
+        updateSendCodeBtnState();
+      });
+
+      els.phoneRange.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          e.stopPropagation();
+          nudgePhoneByArrow(e.key === 'ArrowRight' ? 1 : -1);
+          return;
+        }
+        if (
+          e.key === 'ArrowUp' || e.key === 'ArrowDown' ||
+          e.key === 'PageUp' || e.key === 'PageDown' ||
+          e.key === 'Home' || e.key === 'End'
+        ) {
+          e.preventDefault();
+        }
+      });
+
+      function showSmsToast(code) {
+        els.smsToastBody.innerHTML = '';
+        els.smsToastBody.appendChild(document.createTextNode('【系统通知】您的验证码为 '));
+        const codeSpan = document.createElement('span');
+        codeSpan.className = 'sms-code-highlight';
+        codeSpan.textContent = code;
+        els.smsToastBody.appendChild(codeSpan);
+        els.smsToastBody.appendChild(document.createTextNode('，5 分钟内有效。'));
+        els.smsToast.classList.add('visible');
+      }
+
+      els.smsCloseBtn.addEventListener('click', function () {
+        els.smsToast.classList.remove('visible');
+      });
+
+      els.reopenSmsBtn.addEventListener('click', function () {
+        if (state.generatedCode) {
+          showSmsToast(state.generatedCode);
+        }
+      });
+
+      function issueVerificationCode() {
+        const code = String(Math.floor(Math.random() * 1000000)).padStart(6, '0');
+        state.generatedCode = code;
+        state.codeSentPhone = state.phoneNum;
+        setFieldError(null, els.phoneError, '');
+        setFieldError(null, els.otpError, '');
+        els.otpGrid.classList.remove('is-invalid');
+
+        showSmsToast(code);
+        els.reopenSmsBtn.classList.add('visible');
+
+        if (state.cooldownTimer) {
+          clearInterval(state.cooldownTimer);
+        }
+        state.cooldownSeconds = 60;
+        updateSendCodeBtnState();
+        state.cooldownTimer = setInterval(function () {
+          state.cooldownSeconds -= 1;
+          if (state.cooldownSeconds <= 0) {
+            state.cooldownSeconds = 0;
+            clearInterval(state.cooldownTimer);
+            state.cooldownTimer = null;
+          }
+          updateSendCodeBtnState();
+        }, 1000);
+      }
+
+      els.sendCodeBtn.addEventListener('click', function () {
+        if (!state.selectedCountry && !state.hasAdjustedPhone) {
+          els.countryTrigger.classList.add('is-invalid');
+          els.phoneSliderPanel.classList.add('is-invalid');
+          setFieldError(null, els.phoneError, '请选择国家/地区区号，并拖动滑块选择手机号');
+          return;
+        }
+        if (!state.selectedCountry) {
+          els.countryTrigger.classList.add('is-invalid');
+          setFieldError(null, els.phoneError, '请选择国家/地区区号');
+          return;
+        }
+        if (!state.hasAdjustedPhone) {
+          els.phoneSliderPanel.classList.add('is-invalid');
+          setFieldError(null, els.phoneError, '请拖动滑块选择手机号');
+          return;
+        }
+
+        openCaptchaModal();
+      });
+
+      function updateOtpBoxStyle(box) {
+        const len = box.value.length;
+        const isMobile = window.innerWidth <= 520;
+        if (len <= 2) {
+          box.style.fontSize = isMobile ? '20px' : '22px';
+          box.style.letterSpacing = '0';
+        } else if (len <= 4) {
+          box.style.fontSize = isMobile ? '14.5px' : '17px';
+          box.style.letterSpacing = '-0.02em';
+        } else {
+          box.style.fontSize = isMobile ? '11.5px' : '13px';
+          box.style.letterSpacing = '-0.04em';
+        }
+        box.classList.toggle('filled', len > 0);
+      }
+
+      function updateAllOtpBoxStyles() {
+        els.otpBoxes.forEach(updateOtpBoxStyle);
+      }
+
+      function evaluateOtpBoxes(vals, generatedCode) {
+        if (!generatedCode) {
+          return { ok: false, error: '请先获取短信验证码', needSend: true };
+        }
+        if (vals.every(function (v) { return v.length === 0; })) {
+          return { ok: false, error: '请输入短信验证码', needSend: false };
+        }
+        if (!vals.every(function (v) { return v.length === 1; })) {
+          return { ok: false, error: '验证码格式错误', needSend: false };
+        }
+        if (vals.join('') !== generatedCode) {
+          return { ok: false, error: '验证码错误', needSend: false };
+        }
+        return { ok: true, error: '', needSend: false };
+      }
+
+      els.otpBoxes.forEach(function (box) {
+        box.addEventListener('input', function () {
+          const cleaned = box.value.replace(/\D/g, '').slice(0, 6);
+          if (box.value !== cleaned) {
+            box.value = cleaned;
+          }
+          updateOtpBoxStyle(box);
+          els.otpGrid.classList.remove('is-invalid');
+          setFieldError(null, els.otpError, '');
+        });
+      });
+
+      els.step2Form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        let hasError = false;
+        let firstInvalid = null;
+
+        if (!state.selectedCountry) {
+          hasError = true;
+          els.countryTrigger.classList.add('is-invalid');
+          setFieldError(null, els.phoneError, '请选择国家/地区区号');
+          firstInvalid = firstInvalid || els.countryTrigger;
+        } else if (!state.sliderExpanded || !state.hasAdjustedPhone) {
+          hasError = true;
+          if (!state.sliderExpanded) {
+            expandPhoneSlider();
+          }
+          els.phoneSliderPanel.classList.add('is-invalid');
+          setFieldError(null, els.phoneError, '请拖动滑块选择手机号');
+          firstInvalid = firstInvalid || els.phoneRange;
+        } else if (!state.generatedCode) {
+          hasError = true;
+          els.phoneSliderPanel.classList.add('is-invalid');
+          setFieldError(null, els.phoneError, '请先获取短信验证码');
+          firstInvalid = firstInvalid || els.sendCodeBtn;
+        } else {
+          els.countryTrigger.classList.remove('is-invalid');
+          els.phoneSliderPanel.classList.remove('is-invalid');
+          setFieldError(null, els.phoneError, '');
+        }
+
+        const otpVals = els.otpBoxes.map(function (b) { return b.value; });
+        const otpRes = evaluateOtpBoxes(otpVals, state.generatedCode);
+        if (otpRes.ok) {
+          els.otpGrid.classList.remove('is-invalid');
+          setFieldError(null, els.otpError, '');
+        } else {
+          hasError = true;
+          els.otpGrid.classList.add('is-invalid');
+          setFieldError(null, els.otpError, otpRes.error);
+          firstInvalid = firstInvalid || (otpRes.needSend ? els.sendCodeBtn : els.otpBoxes[0]);
+        }
+
+        if (hasError) {
+          if (firstInvalid) {
+            firstInvalid.focus({ preventScroll: true });
+          }
+          return;
+        }
+
+        goToStep(3);
+      });
+
+      // ==================== 安全验证弹窗（反常识滑动拼图） ====================
+      function buildPuzzlePath(ctx, x, y, size, r) {
+        const half = size / 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + half - r, y);
+        ctx.arc(x + half, y - r * 0.45, r, Math.PI * 0.85, Math.PI * 0.15, false);
+        ctx.lineTo(x + size, y);
+        ctx.lineTo(x + size, y + half - r);
+        ctx.arc(x + size + r * 0.45, y + half, r, Math.PI * 1.35, Math.PI * 0.65, false);
+        ctx.lineTo(x + size, y + size);
+        ctx.lineTo(x, y + size);
+        ctx.lineTo(x, y);
+        ctx.closePath();
+      }
+
+      function drawScenicBackground(ctx, w, h) {
+        const palettes = [
+          ['#0F294A', '#1E4E8C', '#4E86C6', '#9BC4E2', '#173A5E', '#255382'],
+          ['#1D2B44', '#385170', '#6B8CAE', '#B8D0E4', '#263B59', '#3D5B7E'],
+          ['#163832', '#235347', '#4B8673', '#A7D0BE', '#1A433A', '#2F6B5D'],
+          ['#2C2246', '#4A3B73', '#7A68A6', '#C6BCE0', '#382B59', '#554482']
+        ];
+        const pal = palettes[Math.floor(Math.random() * palettes.length)];
+
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+        skyGrad.addColorStop(0, pal[0]);
+        skyGrad.addColorStop(0.55, pal[2]);
+        skyGrad.addColorStop(1, pal[3]);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        const sunX = Math.round(w * (0.2 + Math.random() * 0.6));
+        const sunY = Math.round(h * (0.2 + Math.random() * 0.2));
+        const sunGrad = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 46);
+        sunGrad.addColorStop(0, 'rgba(255, 250, 235, 0.92)');
+        sunGrad.addColorStop(0.35, 'rgba(255, 246, 214, 0.38)');
+        sunGrad.addColorStop(1, 'rgba(255, 246, 214, 0)');
+        ctx.fillStyle = sunGrad;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 46, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = pal[5];
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, h * 0.66);
+        ctx.lineTo(w * 0.24, h * 0.42);
+        ctx.lineTo(w * 0.52, h * 0.62);
+        ctx.lineTo(w * 0.78, h * 0.38);
+        ctx.lineTo(w, h * 0.58);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = pal[4];
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, h * 0.78);
+        ctx.lineTo(w * 0.32, h * 0.58);
+        ctx.lineTo(w * 0.62, h * 0.76);
+        ctx.lineTo(w * 0.88, h * 0.56);
+        ctx.lineTo(w, h * 0.72);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+        ctx.lineWidth = 1;
+        for (let i = 1; i <= 4; i++) {
+          ctx.beginPath();
+          ctx.moveTo(0, (h / 5) * i);
+          ctx.lineTo(w, (h / 5) * i);
+          ctx.stroke();
+        }
+      }
+
+      function applyCaptchaTransform(tx, useSpring) {
+        state.captchaTx = tx;
+        els.captchaMovingBox.classList.toggle('spring-back', Boolean(useSpring));
+        els.captchaMovingBox.style.transform = 'translateX(' + tx + 'px)';
+      }
+
+      function layoutAndDrawCaptcha(resetPuzzle) {
+        const boxBorderX = els.captchaMovingBox.clientLeft || 1;
+        const boxBorderY = els.captchaMovingBox.clientTop || 1;
+        const w = Math.max(240, els.captchaBgCanvas.clientWidth || 314);
+        const h = Math.round(w * 0.528);
+        const pieceSize = 44;
+        const pad = 16;
+        const tabR = 8;
+        const pieceInitX = 24;
+
+        const minTargetX = Math.min(pieceInitX + 115, w - pieceSize - pad - 8);
+        const maxTargetX = Math.min(pieceInitX + 185, w - pieceSize - pad - 8);
+
+        if (resetPuzzle) {
+          state.captchaPassed = false;
+          state.captchaDragging = false;
+          state.captchaPointerId = null;
+          state.captchaTx = 0;
+
+          const spanX = Math.max(10, maxTargetX - minTargetX);
+          const targetX = Math.round(minTargetX + Math.random() * spanX);
+          const minY = pad + 8;
+          const maxY = Math.max(minY + 10, h - pieceSize - 14);
+          const targetY = Math.round(minY + Math.random() * (maxY - minY));
+
+          state.captchaGeom = {
+            w: w,
+            h: h,
+            pieceSize: pieceSize,
+            pad: pad,
+            pieceInitX: pieceInitX,
+            targetX: targetX,
+            targetY: targetY,
+            bgOffsetLeft: boxBorderX + els.captchaBgCanvas.offsetLeft,
+            bgOffsetTop: boxBorderY + els.captchaBgCanvas.offsetTop
+          };
+        } else {
+          state.captchaGeom.w = w;
+          state.captchaGeom.h = h;
+          state.captchaGeom.bgOffsetLeft = boxBorderX + els.captchaBgCanvas.offsetLeft;
+          state.captchaGeom.bgOffsetTop = boxBorderY + els.captchaBgCanvas.offsetTop;
+        }
+
+        const g = state.captchaGeom;
+        const dpr = window.devicePixelRatio || 1;
+
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = Math.round(g.w * dpr);
+        offCanvas.height = Math.round(g.h * dpr);
+        const offCtx = offCanvas.getContext('2d');
+        offCtx.scale(dpr, dpr);
+        drawScenicBackground(offCtx, g.w, g.h);
+
+        els.captchaBgCanvas.width = Math.round(g.w * dpr);
+        els.captchaBgCanvas.height = Math.round(g.h * dpr);
+        els.captchaBgCanvas.style.height = g.h + 'px';
+        const bgCtx = els.captchaBgCanvas.getContext('2d');
+        bgCtx.scale(dpr, dpr);
+        bgCtx.drawImage(offCanvas, 0, 0, g.w, g.h);
+
+        bgCtx.save();
+        buildPuzzlePath(bgCtx, g.targetX, g.targetY, g.pieceSize, tabR);
+        bgCtx.fillStyle = 'rgba(10, 18, 32, 0.58)';
+        bgCtx.fill();
+        bgCtx.lineWidth = 1.5;
+        bgCtx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        bgCtx.stroke();
+        bgCtx.restore();
+
+        const pieceTotal = g.pieceSize + g.pad * 2;
+        els.captchaPieceCanvas.width = Math.round(pieceTotal * dpr);
+        els.captchaPieceCanvas.height = Math.round(pieceTotal * dpr);
+        els.captchaPieceCanvas.style.width = pieceTotal + 'px';
+        els.captchaPieceCanvas.style.height = pieceTotal + 'px';
+        const pCtx = els.captchaPieceCanvas.getContext('2d');
+        pCtx.scale(dpr, dpr);
+        pCtx.clearRect(0, 0, pieceTotal, pieceTotal);
+
+        pCtx.save();
+        buildPuzzlePath(pCtx, g.pad, g.pad, g.pieceSize, tabR);
+        pCtx.clip();
+        pCtx.drawImage(
+          offCanvas,
+          (g.targetX - g.pad) * dpr,
+          (g.targetY - g.pad) * dpr,
+          pieceTotal * dpr,
+          pieceTotal * dpr,
+          0,
+          0,
+          pieceTotal,
+          pieceTotal
+        );
+        pCtx.restore();
+
+        pCtx.save();
+        buildPuzzlePath(pCtx, g.pad, g.pad, g.pieceSize, tabR);
+        pCtx.lineWidth = 1.8;
+        pCtx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+        pCtx.stroke();
+        pCtx.restore();
+
+        const bgLeft = boxBorderX + els.captchaBgCanvas.offsetLeft;
+        const bgTop = boxBorderY + els.captchaBgCanvas.offsetTop;
+        const trackTop = boxBorderY + els.captchaTrack.offsetTop;
+        const trackLeft = boxBorderX + els.captchaTrack.offsetLeft;
+        g.bgOffsetLeft = bgLeft;
+        g.bgOffsetTop = bgTop;
+
+        els.captchaPieceCanvas.style.left = (bgLeft + g.pieceInitX - g.pad) + 'px';
+        els.captchaPieceCanvas.style.top = (bgTop + g.targetY - g.pad) + 'px';
+        els.captchaThumb.style.left = trackLeft + 'px';
+        els.captchaThumb.style.top = trackTop + 'px';
+
+        if (resetPuzzle) {
+          els.captchaMovingBox.classList.remove('is-error', 'is-solved', 'spring-back');
+          els.captchaPieceCanvas.classList.remove('is-solved');
+          els.captchaThumb.classList.remove('dragging', 'is-solved');
+          els.captchaThumb.innerHTML = SVG_ARROW_RIGHT;
+          els.captchaTrackText.textContent = '向右拖动滑块填充拼图';
+          applyCaptchaTransform(0, false);
+        } else if (state.captchaPassed) {
+          applyCaptchaTransform(g.pieceInitX - g.targetX, false);
+        }
+      }
+
+      function clearCaptchaTimers() {
+        if (state.captchaResetTimer) {
+          clearTimeout(state.captchaResetTimer);
+          state.captchaResetTimer = null;
+        }
+        if (state.captchaAutoCloseTimer) {
+          clearTimeout(state.captchaAutoCloseTimer);
+          state.captchaAutoCloseTimer = null;
+        }
+      }
+
+      function openCaptchaModal() {
+        clearCaptchaTimers();
+        state.captchaOpen = true;
+        els.captchaModal.classList.add('visible');
+        layoutAndDrawCaptcha(true);
+      }
+
+      function closeCaptchaModal() {
+        clearCaptchaTimers();
+        state.captchaOpen = false;
+        state.captchaDragging = false;
+        state.captchaPointerId = null;
+        els.captchaModal.classList.remove('visible');
+      }
+
+      els.captchaRefreshBtn.addEventListener('click', function () {
+        if (state.captchaPassed) return;
+        clearCaptchaTimers();
+        layoutAndDrawCaptcha(true);
+      });
+
+      els.captchaCloseBtn.addEventListener('click', function () {
+        closeCaptchaModal();
+      });
+
+      els.captchaThumb.addEventListener('pointerdown', function (e) {
+        if (state.captchaPassed) return;
+        clearCaptchaTimers();
+        state.captchaDragging = true;
+        state.captchaPointerId = e.pointerId;
+        state.captchaStartX = e.clientX - state.captchaTx;
+        els.captchaThumb.setPointerCapture(e.pointerId);
+        els.captchaThumb.classList.add('dragging');
+        els.captchaMovingBox.classList.remove('is-error', 'spring-back');
+        els.captchaTrackText.textContent = '向右拖动滑块填充拼图';
+      });
+
+      els.captchaThumb.addEventListener('pointermove', function (e) {
+        if (!state.captchaDragging || e.pointerId !== state.captchaPointerId) return;
+        const dx = e.clientX - state.captchaStartX;
+        const clamped = Math.max(-260, Math.min(220, dx));
+        applyCaptchaTransform(clamped, false);
+      });
+
+      function finishCaptchaDrag(e) {
+        if (!state.captchaDragging || e.pointerId !== state.captchaPointerId) return;
+        state.captchaDragging = false;
+        els.captchaThumb.classList.remove('dragging');
+        if (els.captchaThumb.hasPointerCapture(e.pointerId)) {
+          els.captchaThumb.releasePointerCapture(e.pointerId);
+        }
+
+        const g = state.captchaGeom;
+        const notchCurrentX = g.targetX + state.captchaTx;
+        const diff = Math.abs(notchCurrentX - g.pieceInitX);
+
+        if (diff <= 7) {
+          state.captchaPassed = true;
+          applyCaptchaTransform(g.pieceInitX - g.targetX, true);
+          els.captchaMovingBox.classList.add('is-solved');
+          els.captchaPieceCanvas.classList.add('is-solved');
+          els.captchaThumb.classList.add('is-solved');
+          els.captchaThumb.innerHTML = SVG_CHECK;
+          els.captchaTrackText.textContent = '验证通过';
+          state.captchaAutoCloseTimer = setTimeout(function () {
+            state.captchaAutoCloseTimer = null;
+            closeCaptchaModal();
+            issueVerificationCode();
+          }, 450);
+        } else {
+          els.captchaMovingBox.classList.add('is-error');
+          els.captchaTrackText.textContent = '验证失败，请重试';
+          applyCaptchaTransform(0, true);
+          state.captchaResetTimer = setTimeout(function () {
+            state.captchaResetTimer = null;
+            if (state.captchaOpen) {
+              layoutAndDrawCaptcha(true);
+            }
+          }, 420);
+        }
+      }
+
+      els.captchaThumb.addEventListener('pointerup', finishCaptchaDrag);
+      els.captchaThumb.addEventListener('pointercancel', finishCaptchaDrag);
+
+      // ==================== 第 3 页：个人信息 ====================
+      function drawYearCaptcha() {
+        const yearNum = 1900 + Math.floor(Math.random() * 201);
+        state.currentYearCaptcha = String(yearNum);
+
+        const canvas = els.yearCaptchaCanvas;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(0, 0, w, h);
+
+        for (let i = 0; i < 4; i++) {
+          ctx.strokeStyle = 'rgba(' + (60 + i * 35) + ', ' + (90 + i * 25) + ', 180, 0.35)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(0, Math.random() * h);
+          ctx.bezierCurveTo(
+            w * 0.33, Math.random() * h,
+            w * 0.66, Math.random() * h,
+            w, Math.random() * h
+          );
+          ctx.stroke();
+        }
+
+        for (let i = 0; i < 42; i++) {
+          ctx.fillStyle = 'rgba(71, 85, 105, 0.28)';
+          ctx.fillRect(Math.random() * w, Math.random() * h, 1.6, 1.6);
+        }
+
+        const chars = state.currentYearCaptcha.split('');
+        chars.forEach(function (ch, idx) {
+          ctx.save();
+          const cx = 20 + idx * 27 + (Math.random() * 4 - 2);
+          const cy = 24 + (Math.random() * 6 - 3);
+          const angle = (Math.random() - 0.5) * 0.42;
+          ctx.translate(cx, cy);
+          ctx.rotate(angle);
+          ctx.font = '700 22px Consolas, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const colors = ['#1E3A8A', '#16202A', '#3730A3', '#0F766E'];
+          ctx.fillStyle = colors[idx % colors.length];
+          ctx.fillText(ch, 0, 0);
+          ctx.restore();
+        });
+      }
+
+      function openYearCaptcha() {
+        closeMonthDropdown();
+        closeDayDropdown();
+        state.yearCaptchaVisible = true;
+        els.yearCaptchaPanel.classList.add('visible');
+        if (!state.currentYearCaptcha) {
+          drawYearCaptcha();
+        }
+      }
+
+      function closeYearCaptcha() {
+        state.yearCaptchaVisible = false;
+        els.yearCaptchaPanel.classList.remove('visible');
+      }
+
+      function openMonthDropdown() {
+        closeYearCaptcha();
+        closeDayDropdown();
+        els.monthDropdown.classList.add('visible');
+        els.birthMonthTrigger.setAttribute('aria-expanded', 'true');
+      }
+
+      function closeMonthDropdown() {
+        els.monthDropdown.classList.remove('visible');
+        els.birthMonthTrigger.setAttribute('aria-expanded', 'false');
+      }
+
+      function openDayDropdown() {
+        closeYearCaptcha();
+        closeMonthDropdown();
+        els.dayDropdown.classList.add('visible');
+        els.birthDayTrigger.setAttribute('aria-expanded', 'true');
+      }
+
+      function closeDayDropdown() {
+        els.dayDropdown.classList.remove('visible');
+        els.birthDayTrigger.setAttribute('aria-expanded', 'false');
+      }
+
+      function closeAllPersonalPopovers() {
+        closeYearCaptcha();
+        closeMonthDropdown();
+        closeDayDropdown();
+      }
+
+      function maxPossibleDaysInMonth(monthNum) {
+        if (monthNum === 2) return 29;
+        if (monthNum === 4 || monthNum === 6 || monthNum === 9 || monthNum === 11) return 30;
+        return 31;
+      }
+
+      function isRealCalendarDate(y, m, d) {
+        if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return false;
+        if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+        const dt = new Date(y, m - 1, d);
+        return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+      }
+
+      function getCheckedDays() {
+        return state.dayCheckboxes
+          .filter(function (cb) { return cb.checked; })
+          .map(function (cb) { return Number(cb.value); });
+      }
+
+      function silentResetPersonalPage() {
+        closeAllPersonalPopovers();
+
+        els.birthYearInput.value = '';
+        state.currentYearCaptcha = null;
+        state.yearVerified = false;
+        state.yearInputChecked = false;
+
+        state.selectedMonth = null;
+        els.birthMonthTrigger.value = '';
+        els.monthDropdown.querySelectorAll('.month-option').forEach(function (el) {
+          el.classList.remove('selected');
+          el.setAttribute('aria-selected', 'false');
+        });
+
+        state.dayCheckboxes.forEach(function (cb) {
+          cb.checked = false;
+        });
+        els.birthDayTrigger.value = '';
+
+        setFieldError(els.birthYearInput, els.birthYearError, '');
+        setFieldError(els.birthMonthTrigger, els.birthMonthError, '');
+        setFieldError(els.birthDayTrigger, els.birthDayError, '');
+      }
+
+      function triggerDateErrorModal() {
+        silentResetPersonalPage();
+        els.dateErrorModal.classList.add('visible');
+      }
+
+      els.dateErrorConfirmBtn.addEventListener('click', function () {
+        els.dateErrorModal.classList.remove('visible');
+      });
+
+      function validateYearField() {
+        const val = els.birthYearInput.value.trim();
+        if (!val) {
+          state.yearVerified = false;
+          state.yearInputChecked = false;
+          return false;
+        }
+        if (!state.currentYearCaptcha || val !== state.currentYearCaptcha) {
+          state.yearVerified = false;
+          state.yearInputChecked = true;
+          setFieldError(els.birthYearInput, els.birthYearError, '输入的年份错误');
+          drawYearCaptcha();
+          return false;
+        }
+        state.yearVerified = true;
+        state.yearInputChecked = true;
+        setFieldError(els.birthYearInput, els.birthYearError, '');
+
+        const checkedDays = getCheckedDays();
+        if (state.selectedMonth && checkedDays.length === 1) {
+          if (!isRealCalendarDate(Number(val), state.selectedMonth, checkedDays[0])) {
+            triggerDateErrorModal();
+            return false;
+          }
+        }
+        return true;
+      }
+
+      els.birthYearInput.addEventListener('focus', openYearCaptcha);
+      els.birthYearInput.addEventListener('click', openYearCaptcha);
+
+      els.birthYearInput.addEventListener('input', function () {
+        const cleaned = els.birthYearInput.value.replace(/\D/g, '').slice(0, 4);
+        if (els.birthYearInput.value !== cleaned) {
+          els.birthYearInput.value = cleaned;
+        }
+        state.yearVerified = false;
+        state.yearInputChecked = false;
+        setFieldError(els.birthYearInput, els.birthYearError, '');
+
+        if (cleaned.length === 4) {
+          if (!state.currentYearCaptcha) {
+            openYearCaptcha();
+          }
+          validateYearField();
+        }
+      });
+
+      els.birthYearInput.addEventListener('blur', function () {
+        const val = els.birthYearInput.value.trim();
+        if (val.length > 0 && !state.yearInputChecked) {
+          validateYearField();
+        }
+      });
+
+      els.yearCaptchaRefresh.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+      });
+
+      els.yearCaptchaRefresh.addEventListener('click', function () {
+        drawYearCaptcha();
+        state.yearVerified = false;
+        state.yearInputChecked = false;
+        els.birthYearInput.focus();
+      });
+
+      function renderMonthOptions() {
+        const frag = document.createDocumentFragment();
+        MONTHS_ALPHABETICAL.forEach(function (m) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'month-option';
+          btn.setAttribute('role', 'option');
+          btn.setAttribute('data-month', String(m.num));
+          btn.textContent = m.name;
+          btn.addEventListener('click', function () {
+            selectBirthMonth(m, btn);
+          });
+          frag.appendChild(btn);
+        });
+        els.monthDropdown.innerHTML = '';
+        els.monthDropdown.appendChild(frag);
+      }
+
+      function selectBirthMonth(monthObj, optionEl) {
+        state.selectedMonth = monthObj.num;
+        els.birthMonthTrigger.value = monthObj.name;
+        setFieldError(els.birthMonthTrigger, els.birthMonthError, '');
+
+        els.monthDropdown.querySelectorAll('.month-option').forEach(function (el) {
+          el.classList.remove('selected');
+          el.setAttribute('aria-selected', 'false');
+        });
+        if (optionEl) {
+          optionEl.classList.add('selected');
+          optionEl.setAttribute('aria-selected', 'true');
+        }
+        closeMonthDropdown();
+
+        const checked = getCheckedDays();
+        if (checked.length === 1) {
+          const d = checked[0];
+          if (d > maxPossibleDaysInMonth(monthObj.num)) {
+            triggerDateErrorModal();
+            return;
+          }
+          if (state.yearVerified && !isRealCalendarDate(Number(els.birthYearInput.value), monthObj.num, d)) {
+            triggerDateErrorModal();
+          }
+        }
+      }
+
+      els.birthMonthTrigger.addEventListener('focus', openMonthDropdown);
+      els.birthMonthTrigger.addEventListener('click', openMonthDropdown);
+
+      function renderDayGrid() {
+        const frag = document.createDocumentFragment();
+        state.dayCheckboxes = [];
+        for (let d = 0; d <= 99; d++) {
+          const label = document.createElement('label');
+          label.className = 'day-cell';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.value = String(d);
+          cb.addEventListener('change', handleDayCheckboxChange);
+
+          const span = document.createElement('span');
+          span.textContent = String(d);
+
+          label.appendChild(cb);
+          label.appendChild(span);
+          frag.appendChild(label);
+          state.dayCheckboxes.push(cb);
+        }
+        els.dayGrid.innerHTML = '';
+        els.dayGrid.appendChild(frag);
+      }
+
+      function handleDayCheckboxChange() {
+        setFieldError(els.birthDayTrigger, els.birthDayError, '');
+
+        const checked = getCheckedDays();
+        if (checked.length === 0) {
+          els.birthDayTrigger.value = '';
+          return;
+        }
+
+        if (checked.some(function (d) { return d === 0 || d >= 32; })) {
+          triggerDateErrorModal();
+          return;
+        }
+
+        if (checked.length > 1) {
+          triggerDateErrorModal();
+          return;
+        }
+
+        const d = checked[0];
+        if (state.selectedMonth) {
+          if (d > maxPossibleDaysInMonth(state.selectedMonth)) {
+            triggerDateErrorModal();
+            return;
+          }
+          if (state.yearVerified && !isRealCalendarDate(Number(els.birthYearInput.value), state.selectedMonth, d)) {
+            triggerDateErrorModal();
+            return;
+          }
+        }
+
+        els.birthDayTrigger.value = String(d);
+      }
+
+      els.birthDayTrigger.addEventListener('focus', openDayDropdown);
+      els.birthDayTrigger.addEventListener('click', openDayDropdown);
+
+      els.step3Form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        closeAllPersonalPopovers();
+
+        let hasError = false;
+        let firstInvalid = null;
+
+        const yearStr = els.birthYearInput.value.trim();
+        let yearOk = false;
+        if (!yearStr) {
+          hasError = true;
+          setFieldError(els.birthYearInput, els.birthYearError, '请输入出生年份');
+          firstInvalid = firstInvalid || els.birthYearInput;
+        } else if (!state.currentYearCaptcha || yearStr !== state.currentYearCaptcha) {
+          hasError = true;
+          state.yearVerified = false;
+          setFieldError(els.birthYearInput, els.birthYearError, '输入的年份错误');
+          openYearCaptcha();
+          drawYearCaptcha();
+          firstInvalid = firstInvalid || els.birthYearInput;
+        } else {
+          state.yearVerified = true;
+          yearOk = true;
+          setFieldError(els.birthYearInput, els.birthYearError, '');
+        }
+
+        if (!state.selectedMonth) {
+          hasError = true;
+          setFieldError(els.birthMonthTrigger, els.birthMonthError, '请选择月份');
+          firstInvalid = firstInvalid || els.birthMonthTrigger;
+        } else {
+          setFieldError(els.birthMonthTrigger, els.birthMonthError, '');
+        }
+
+        const checkedDays = getCheckedDays();
+        if (checkedDays.length === 0) {
+          hasError = true;
+          setFieldError(els.birthDayTrigger, els.birthDayError, '请选择日期');
+          firstInvalid = firstInvalid || els.birthDayTrigger;
+        } else if (checkedDays.length > 1 || checkedDays[0] < 1 || checkedDays[0] > 31) {
+          triggerDateErrorModal();
+          return;
+        } else {
+          setFieldError(els.birthDayTrigger, els.birthDayError, '');
+        }
+
+        if (yearOk && state.selectedMonth && checkedDays.length === 1) {
+          if (!isRealCalendarDate(Number(yearStr), state.selectedMonth, checkedDays[0])) {
+            triggerDateErrorModal();
+            return;
+          }
+        }
+
+        if (hasError) {
+          if (firstInvalid) {
+            firstInvalid.focus({ preventScroll: true });
+          }
+          return;
+        }
+
+        els.victoryModal.classList.add('visible');
+      });
+
+      // ==================== 全局外部点击与 Esc 处理 ====================
+      document.addEventListener('click', function (e) {
+        if (!els.countrySelect.contains(e.target)) {
+          closeCountryDropdown();
+        }
+        if (
+          state.yearCaptchaVisible &&
+          !els.birthYearWrap.contains(e.target) &&
+          !els.yearCaptchaPanel.contains(e.target)
+        ) {
+          closeYearCaptcha();
+        }
+        if (els.monthDropdown.classList.contains('visible') && !els.birthMonthWrap.contains(e.target)) {
+          closeMonthDropdown();
+        }
+        if (
+          els.dayDropdown.classList.contains('visible') &&
+          !els.birthDayWrap.contains(e.target) &&
+          !els.dayDropdown.contains(e.target)
+        ) {
+          closeDayDropdown();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (state.captchaOpen) {
+            closeCaptchaModal();
+            return;
+          }
+          if (els.countrySelect.classList.contains('open')) {
+            closeCountryDropdown();
+            els.countryTrigger.focus();
+            return;
+          }
+          closeAllPersonalPopovers();
+          return;
+        }
+
+        if (
+          (e.key === 'ArrowLeft' || e.key === 'ArrowRight') &&
+          state.currentStep === 2 &&
+          state.sliderExpanded &&
+          !state.captchaOpen &&
+          !els.introModal.classList.contains('visible') &&
+          !els.dateErrorModal.classList.contains('visible') &&
+          !els.victoryModal.classList.contains('visible') &&
+          !els.countrySelect.classList.contains('open') &&
+          !els.countryDropdown.contains(document.activeElement) &&
+          !els.otpGrid.contains(document.activeElement)
+        ) {
+          e.preventDefault();
+          nudgePhoneByArrow(e.key === 'ArrowRight' ? 1 : -1);
+        }
+      });
+
+      // ==================== 通关重置到第 1 页 ====================
+      function resetAllStepsToFirst() {
+        // 第 1 页
+        state.step1Revealed = false;
+        state.usedPasswords.clear();
+        els.step1Form.reset();
+        els.usernameSecurityReveal.classList.remove('visible');
+        els.confirmUsernameReveal.classList.remove('visible');
+        els.usernameInput.type = 'password';
+        els.toggleUsernameEye.innerHTML = SVG_EYE_OFF;
+        els.toggleUsernameEye.setAttribute('aria-pressed', 'false');
+        els.confirmUsernameInput.type = 'password';
+        els.toggleConfirmEye.innerHTML = SVG_EYE_OFF;
+        els.toggleConfirmEye.setAttribute('aria-pressed', 'false');
+        renderUsernameStrength();
+        setFieldError(els.usernameInput, els.usernameError, '');
+        setFieldError(els.confirmUsernameInput, els.confirmUsernameError, '');
+        setFieldError(els.passwordInput, els.passwordError, '');
+
+        // 第 2 页
+        if (state.cooldownTimer) {
+          clearInterval(state.cooldownTimer);
+          state.cooldownTimer = null;
+        }
+        closeCaptchaModal();
+        state.captchaPassed = false;
+        state.selectedCountry = null;
+        state.sliderExpanded = false;
+        state.hasAdjustedPhone = false;
+        state.phoneNum = PHONE_MIN;
+        state.codeSentPhone = null;
+        state.generatedCode = null;
+        state.cooldownSeconds = 0;
+        els.step2Form.reset();
+        els.countryTriggerText.textContent = '选择区号';
+        els.countryTrigger.classList.add('placeholder');
+        els.countryTrigger.classList.remove('is-invalid');
+        closeCountryDropdown();
+        els.countryDropdown.querySelectorAll('.country-option').forEach(function (el) {
+          el.classList.remove('selected');
+          el.setAttribute('aria-selected', 'false');
+        });
+        els.phoneRange.value = String(PHONE_MIN);
+        updatePhoneReadout(state.phoneNum);
+        els.phoneFakeInput.style.display = '';
+        els.phoneFakeInput.classList.remove('is-invalid');
+        els.phoneActiveBadge.style.display = 'none';
+        els.phoneSliderPanel.classList.remove('visible', 'is-invalid');
+        updateSendCodeBtnState();
+        els.otpBoxes.forEach(function (box) {
+          box.value = '';
+          box.classList.remove('filled');
+        });
+        updateAllOtpBoxStyles();
+        els.otpGrid.classList.remove('is-invalid');
+        els.reopenSmsBtn.classList.remove('visible');
+        els.smsToast.classList.remove('visible');
+        setFieldError(null, els.phoneError, '');
+        setFieldError(null, els.otpError, '');
+
+        // 第 3 页
+        silentResetPersonalPage();
+        els.dateErrorModal.classList.remove('visible');
+
+        // 切回第 1 页（不重弹开屏安全说明弹窗）
+        els.victoryModal.classList.remove('visible');
+        goToStep(1);
+      }
+
+      els.victoryConfirmBtn.addEventListener('click', resetAllStepsToFirst);
+
+      window.addEventListener('resize', function () {
+        updateAllOtpBoxStyles();
+        if (state.captchaOpen) {
+          layoutAndDrawCaptcha(false);
+        }
+      });
+
+      // 初始化
+      setupEyeToggle(els.usernameInput, els.toggleUsernameEye);
+      setupEyeToggle(els.confirmUsernameInput, els.toggleConfirmEye);
+      renderCountryOptions();
+      renderUsernameStrength();
+      updatePhoneReadout(state.phoneNum);
+      updateAllOtpBoxStyles();
+      updateSendCodeBtnState();
+      renderMonthOptions();
+      renderDayGrid();
+    })();
+  </script>
+</body>
+</html>
